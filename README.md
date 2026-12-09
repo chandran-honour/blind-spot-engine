@@ -98,4 +98,10 @@ There is no offline or mock mode — a valid `ANTHROPIC_API_KEY` is required.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Copyright (c) 2026 Chandran Honour.
+
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only) — see [LICENSE](LICENSE). If you run a modified version of Blind Spot Engine as a service, the AGPL requires you to make your modified source code available to its users.
+
+Versions released before this change remain available under the MIT licence they were published with.
+
+For commercial licensing (using Blind Spot Engine without the AGPL's obligations), contact chandran.honour@gmail.com.
