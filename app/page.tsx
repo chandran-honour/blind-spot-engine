@@ -32,6 +32,26 @@ export default function Home() {
             <span className="w-1.5 h-1.5 rounded-full footer-brand-dot animate-pulse" />
             Powered by Claude
           </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Built by{' '}
+            <a
+              href="https://www.linkedin.com/in/chandranhonour"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground transition-colors"
+            >
+              Chandran Honour
+            </a>
+            <span aria-hidden="true" className="mx-2">·</span>
+            <a
+              href="https://github.com/chandran-honour/blind-spot-engine"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:text-foreground transition-colors"
+            >
+              Source on GitHub
+            </a>
+          </p>
         </footer>
       </div>
     </main>
