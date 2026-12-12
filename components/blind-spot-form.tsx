@@ -23,15 +23,6 @@ const EMPTY_CONTEXT_FIELDS: ContextFields = {
   validated: '',
 }
 
-/** Two worked examples in the idea box: one per audience mode. */
-const PRODUCT_IDEA_PLACEHOLDER = [
-  'Startup / Founder example:',
-  'An AI Dental Practice Assistant. Automates patient intake and generates treatment summaries from consultations.',
-  '',
-  'Enterprise PM example:',
-  'An internal product intake portal. Gives teams across the business one place to submit product requests, with a standard template and a triage workflow for the product team.',
-].join('\n')
-
 /**
  * Samples for the "Try an example" button, one per audience mode, so visitors can see
  * real output without inventing an idea.
@@ -108,6 +99,9 @@ export function BlindSpotForm() {
   audienceModeRef.current = audienceMode
   contextFieldsRef.current = contextFields
   isLoadingRef.current = isLoading
+
+  // Placeholders and the "Try an example" sample follow the selected audience mode.
+  const example = EXAMPLES[audienceMode]
 
   // Only offer the example while nothing has been typed, so a mis-tap can't replace a draft.
   const showTryExample =
@@ -339,14 +333,14 @@ export function BlindSpotForm() {
       (productIdeaRef.current?.value.trim() ?? '') !== '' ||
       Object.values(contextFieldsRef.current).some((v) => v.trim() !== '')
     if (hasDraft) return
-    const example = EXAMPLES[audienceModeRef.current]
+    const sample = EXAMPLES[audienceModeRef.current]
     if (productIdeaRef.current) {
-      productIdeaRef.current.value = example.productIdea
+      productIdeaRef.current.value = sample.productIdea
     }
     setHasIdeaText(true)
     // Update the ref as well as state so the run below picks up the example context immediately.
-    contextFieldsRef.current = example.context
-    setContextFields(example.context)
+    contextFieldsRef.current = sample.context
+    setContextFields(sample.context)
     setValidationError(null)
     pendo.track('example_run_clicked', { audience_mode: audienceModeRef.current })
     startRunRef.current()
@@ -425,7 +419,7 @@ export function BlindSpotForm() {
             ref={productIdeaRef}
             id="product-idea"
             name="product-idea"
-            placeholder={PRODUCT_IDEA_PLACEHOLDER}
+            placeholder={`e.g. ${example.productIdea}`}
             defaultValue=""
             onKeyDown={handleKeyDown}
             onInput={(e) => {
@@ -475,7 +469,7 @@ export function BlindSpotForm() {
               </label>
               <Input
                 id="context-target-market"
-                placeholder="e.g. Independent dental clinics in the UK"
+                placeholder={`e.g. ${example.context.targetMarket}`}
                 value={contextFields.targetMarket}
                 onChange={(e) => updateContextField('targetMarket', e.target.value)}
                 className={cn('h-10', contextFieldClassName)}
@@ -488,7 +482,7 @@ export function BlindSpotForm() {
               </label>
               <Input
                 id="context-stage"
-                placeholder="e.g. Early discovery with concept mockups prepared"
+                placeholder={`e.g. ${example.context.stageOfDevelopment}`}
                 value={contextFields.stageOfDevelopment}
                 onChange={(e) => updateContextField('stageOfDevelopment', e.target.value)}
                 className={cn('h-10', contextFieldClassName)}
@@ -501,7 +495,7 @@ export function BlindSpotForm() {
               </label>
               <Textarea
                 id="context-team"
-                placeholder="e.g. Small team with limited clinical advisor time and no spare capacity for deep integration with clinic patient record systems yet"
+                placeholder={`e.g. ${example.context.teamConstraints}`}
                 value={contextFields.teamConstraints}
                 onChange={(e) => updateContextField('teamConstraints', e.target.value)}
                 className={cn('min-h-[72px] resize-none', contextFieldClassName)}
@@ -514,7 +508,7 @@ export function BlindSpotForm() {
               </label>
               <Textarea
                 id="context-validated"
-                placeholder="e.g. Demand signal from dentist interviews for faster intake workflows"
+                placeholder={`e.g. ${example.context.validated}`}
                 value={contextFields.validated}
                 onChange={(e) => updateContextField('validated', e.target.value)}
                 className={cn('min-h-[72px] resize-none', contextFieldClassName)}
@@ -559,7 +553,7 @@ export function BlindSpotForm() {
           >
             Try an example
           </button>{' '}
-          <span className="text-muted-foreground/80">({EXAMPLES[audienceMode].label})</span>
+          <span className="text-muted-foreground/80">({example.label})</span>
         </p>
         )}
       </div>
