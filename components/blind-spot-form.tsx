@@ -23,6 +23,49 @@ const EMPTY_CONTEXT_FIELDS: ContextFields = {
   validated: '',
 }
 
+/** Two worked examples in the idea box: one per audience mode. */
+const PRODUCT_IDEA_PLACEHOLDER = [
+  'Startup / Founder example:',
+  'An AI Dental Practice Assistant. Automates patient intake and generates treatment summaries from consultations.',
+  '',
+  'Enterprise PM example:',
+  'An internal product intake portal. Gives teams across the business one place to submit product requests, with a standard template and a triage workflow for the product team.',
+].join('\n')
+
+/**
+ * Samples for the "Try an example" button, one per audience mode, so visitors can see
+ * real output without inventing an idea.
+ */
+const EXAMPLES: Record<
+  AudienceMode,
+  { label: string; productIdea: string; context: ContextFields }
+> = {
+  startup: {
+    label: 'an AI dental practice assistant',
+    productIdea:
+      'An AI Dental Practice Assistant.\nAutomates patient intake and generates treatment summaries from consultations.',
+    context: {
+      targetMarket: 'Independent dental clinics in the UK',
+      stageOfDevelopment: 'Early discovery with concept mockups prepared',
+      teamConstraints:
+        'Small team with limited clinical advisor time and no spare capacity for deep integration with clinic patient record systems yet',
+      validated: 'Demand signal from dentist interviews for faster intake workflows',
+    },
+  },
+  enterprise: {
+    label: 'an internal product intake portal',
+    productIdea:
+      'An internal product intake portal.\nGives teams across the business one place to submit product requests, with a standard template and a triage workflow for the product team.',
+    context: {
+      targetMarket: 'Product, sales and operations teams in a large organisation',
+      stageOfDevelopment: 'Discovery; requests currently arrive by email, Slack and spreadsheets',
+      teamConstraints:
+        'Small product ops team; must work alongside existing Jira and Confluence rather than replace them',
+      validated: 'Product leads report that triaging scattered requests takes too long',
+    },
+  },
+}
+
 const contextFieldClassName =
   'bg-input/80 border-input text-foreground placeholder:text-muted-foreground focus-visible:ring-ring/50 focus-visible:border-ring text-sm'
 
@@ -283,6 +326,28 @@ export function BlindSpotForm() {
     void executeAnalysis(productIdeaValue)
   }
 
+  const handleTryExample = () => {
+    if (runInFlightRef.current || isLoadingRef.current) return
+    const example = EXAMPLES[audienceModeRef.current]
+    if (productIdeaRef.current) {
+      productIdeaRef.current.value = example.productIdea
+    }
+    // Update the ref as well as state so the run below picks up the example context immediately.
+    contextFieldsRef.current = example.context
+    setContextFields(example.context)
+    setValidationError(null)
+    pendo.track('example_run_clicked', { audience_mode: audienceModeRef.current })
+    startRunRef.current()
+  }
+
+  // Allow links such as /?mode=enterprise (e.g. from the ProductOps newsletter) to preselect a mode.
+  useEffect(() => {
+    const mode = new URLSearchParams(window.location.search).get('mode')
+    if (mode === 'enterprise' || mode === 'startup') {
+      setAudienceMode(mode)
+    }
+  }, [])
+
   useEffect(() => {
     const button = document.getElementById('run-blind-spot')
     if (!button) return
@@ -340,11 +405,15 @@ export function BlindSpotForm() {
           <label htmlFor="product-idea" className="text-sm font-medium text-foreground">
             Describe your product idea
           </label>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            You&apos;ll get: the users you&apos;re not designing for, the stakeholders likely to
+            push back, and suggested ways to reduce each risk.
+          </p>
           <Textarea
             ref={productIdeaRef}
             id="product-idea"
             name="product-idea"
-            placeholder={'e.g. An AI Dental Practice Assistant.\nAutomates patient intake and generates treatment summaries from consultations.'}
+            placeholder={PRODUCT_IDEA_PLACEHOLDER}
             defaultValue=""
             onKeyDown={handleKeyDown}
             onInput={() => {
@@ -466,6 +535,18 @@ export function BlindSpotForm() {
             'Run Blind Spot'
           )}
         </button>
+
+        <p className="text-center text-sm text-muted-foreground">
+          No idea to hand?{' '}
+          <button
+            type="button"
+            onClick={handleTryExample}
+            className="min-h-11 touch-manipulation font-medium text-foreground underline underline-offset-4 hover:text-brand-accent transition-colors"
+          >
+            Try an example
+          </button>{' '}
+          <span className="text-muted-foreground/80">({EXAMPLES[audienceMode].label})</span>
+        </p>
       </div>
 
       <p

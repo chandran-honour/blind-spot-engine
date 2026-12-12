@@ -13,6 +13,7 @@ import {
   CHALLENGE_LEGEND_LINES,
 } from '@/lib/label-copy'
 import { CopyReportButton } from '@/components/copy-report-button'
+import { FeedbackPrompt } from '@/components/feedback-prompt'
 import {
   isChallengeComplete,
   isPersonaComplete,
@@ -281,6 +282,8 @@ export function ResultsPanel({
               )}
             </div>
           )}
+
+          {canCopyReport && <FeedbackPrompt />}
 
         </div>
       )}
