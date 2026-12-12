@@ -102,10 +102,16 @@ export function BlindSpotForm() {
   const [result, setResult] = useState<Partial<ProductAnalysis> | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [validationError, setValidationError] = useState<string | null>(null)
+  /** Tracks whether the (uncontrolled) idea box has text, so "Try an example" never overwrites a draft. */
+  const [hasIdeaText, setHasIdeaText] = useState(false)
 
   audienceModeRef.current = audienceMode
   contextFieldsRef.current = contextFields
   isLoadingRef.current = isLoading
+
+  // Only offer the example while nothing has been typed, so a mis-tap can't replace a draft.
+  const showTryExample =
+    !hasIdeaText && Object.values(contextFields).every((v) => v.trim() === '')
 
   const loadingMessage = isLoading ? getLoadingMessage(getLoadingPhase(result)) : ''
 
@@ -328,10 +334,16 @@ export function BlindSpotForm() {
 
   const handleTryExample = () => {
     if (runInFlightRef.current || isLoadingRef.current) return
+    // Defensive: never replace text the visitor has typed.
+    const hasDraft =
+      (productIdeaRef.current?.value.trim() ?? '') !== '' ||
+      Object.values(contextFieldsRef.current).some((v) => v.trim() !== '')
+    if (hasDraft) return
     const example = EXAMPLES[audienceModeRef.current]
     if (productIdeaRef.current) {
       productIdeaRef.current.value = example.productIdea
     }
+    setHasIdeaText(true)
     // Update the ref as well as state so the run below picks up the example context immediately.
     contextFieldsRef.current = example.context
     setContextFields(example.context)
@@ -416,8 +428,9 @@ export function BlindSpotForm() {
             placeholder={PRODUCT_IDEA_PLACEHOLDER}
             defaultValue=""
             onKeyDown={handleKeyDown}
-            onInput={() => {
+            onInput={(e) => {
               setValidationError(null)
+              setHasIdeaText(e.currentTarget.value.trim() !== '')
             }}
             autoComplete="off"
             autoCorrect="off"
@@ -536,6 +549,7 @@ export function BlindSpotForm() {
           )}
         </button>
 
+        {showTryExample && (
         <p className="text-center text-sm text-muted-foreground">
           No idea to hand?{' '}
           <button
@@ -547,6 +561,7 @@ export function BlindSpotForm() {
           </button>{' '}
           <span className="text-muted-foreground/80">({EXAMPLES[audienceMode].label})</span>
         </p>
+        )}
       </div>
 
       <p
