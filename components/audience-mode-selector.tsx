@@ -65,7 +65,7 @@ export function AudienceModeSelector({ value, onChange }: AudienceModeSelectorPr
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Shapes how challenges are framed — proving people will pay and making funding last, vs approval processes and rolling out in a large organisation.
+        Changes the questions you&apos;re challenged with: paying customers and runway for startups, or approvals and rollout for large organisations.
       </p>
     </div>
   )
