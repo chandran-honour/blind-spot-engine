@@ -24,7 +24,7 @@ const EMPTY_CONTEXT_FIELDS: ContextFields = {
 }
 
 /**
- * Samples for the "Try an example" button, one per audience mode, so visitors can see
+ * Samples for the "See it work on an example" button, one per audience mode, so visitors can see
  * real output without inventing an idea.
  */
 const EXAMPLES: Record<
@@ -93,14 +93,14 @@ export function BlindSpotForm() {
   const [result, setResult] = useState<Partial<ProductAnalysis> | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [validationError, setValidationError] = useState<string | null>(null)
-  /** Tracks whether the (uncontrolled) idea box has text, so "Try an example" never overwrites a draft. */
+  /** Tracks whether the (uncontrolled) idea box has text, so "See it work on an example" never overwrites a draft. */
   const [hasIdeaText, setHasIdeaText] = useState(false)
 
   audienceModeRef.current = audienceMode
   contextFieldsRef.current = contextFields
   isLoadingRef.current = isLoading
 
-  // Placeholders and the "Try an example" sample follow the selected audience mode.
+  // Placeholders and the "See it work on an example" sample follow the selected audience mode.
   const example = EXAMPLES[audienceMode]
 
   // Only offer the example while nothing has been typed, so a mis-tap can't replace a draft.
@@ -415,6 +415,22 @@ export function BlindSpotForm() {
             You&apos;ll get: the users you&apos;re not designing for, the stakeholders likely to
             push back, and suggested ways to reduce each risk.
           </p>
+          {/* Hidden with `invisible` rather than unmounted, so the idea box doesn't jump as the visitor types. */}
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground',
+              !showTryExample && 'invisible'
+            )}
+          >
+            <button
+              type="button"
+              onClick={handleTryExample}
+              className="min-h-11 touch-manipulation rounded-lg border !border-brand-accent bg-brand-accent/10 px-4 py-2 font-medium text-foreground transition-colors hover:bg-brand-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              See it work on an example
+            </button>
+            <span>({example.label})</span>
+          </div>
           <Textarea
             ref={productIdeaRef}
             id="product-idea"
@@ -542,20 +558,6 @@ export function BlindSpotForm() {
             'Run Blind Spot'
           )}
         </button>
-
-        {showTryExample && (
-        <p className="text-center text-sm text-muted-foreground">
-          No idea to hand?{' '}
-          <button
-            type="button"
-            onClick={handleTryExample}
-            className="min-h-11 touch-manipulation font-medium text-foreground underline underline-offset-4 hover:text-brand-accent transition-colors"
-          >
-            Try an example
-          </button>{' '}
-          <span className="text-muted-foreground/80">({example.label})</span>
-        </p>
-        )}
       </div>
 
       <p
