@@ -564,6 +564,10 @@ export function BlindSpotForm() {
       >
         This is a live demo — no account needed. Nothing is kept after you leave this page
         — results can be exported once the analysis completes.
+        <span className="mt-1 block font-normal">
+          Results are AI-generated and can be wrong or incomplete. Use them as a prompt for
+          thinking, not as legal, financial or compliance advice.
+        </span>
       </p>
 
       <ResultsPanel
